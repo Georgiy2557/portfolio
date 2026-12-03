@@ -1,26 +1,23 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PageController;
 
-Route::get('/', function () {
-    return view('pages.home', ['page_title' => 'Домашня']);
-});
+Route::get('/', [PageController::class, 'home'])
+    ->name('home');
 
-Route::get('/about', function () {
-    return view('pages.about', ['page_title' => 'Про мене']);
-});
+Route::get('/about', [PageController::class, 'about'])
+    ->name('about');
 
-Route::get('/portfolio', function () {
-    return view('pages.portfolio');
-});
+Route::get('/portfolio', [PageController::class, 'portfolio'])
+    ->name('portfolio');
 
-Route::get('/contact', function () {
-    return view('pages.contact');
-});
+Route::get('/contact', [PageController::class, 'contact'])
+    ->name('contact');
 
-Route::get('/services', function () {
-    return view('pages.services');
-});
+Route::get('/services', [PageController::class, 'services'])
+    ->name('services');
+
 Route::fallback(function(){
     return view('pages.404');
 });
