@@ -42,7 +42,8 @@
 
       <!-- Pure HTML Contact form -->
       <div class="lg:col-span-7 bg-white p-8 rounded-3xl border border-slate-200 shadow-md">
-        <form action="#" method="POST" class="space-y-4">
+       <form id="contactForm" action="{{ route('contact.send') }}" method="POST" class="space-y-4">
+          @csrf
           <div>
             <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Ваше ім'я *</label>
             <input type="text" id="name" name="name" required placeholder="Олександр Сергієнко" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -58,6 +59,8 @@
             <textarea id="message" name="message" rows="5" required placeholder="Опишіть завдання або поставте запитання..." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
           </div>
 
+          <div id="formResponse"></div>
+
           <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 transition">
             Надіслати повідомлення
           </button>
@@ -67,4 +70,71 @@
     </div>
 
   </main>
+  <script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const form = document.getElementById('contactForm');
+    const response = document.getElementById('formResponse');
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    form.addEventListener('submit', async function (e) {
+
+        e.preventDefault();
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Надсилання...';
+
+        response.className = 'hidden';
+
+        try {
+            const csrfToken = form.querySelector('input[name="_token"]').value;
+            
+            const result = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: new FormData(form),
+                redirect: 'follow'
+            });
+
+            const contentType = result.headers.get('content-type') || '';
+
+            if (!contentType.includes('application/json')) {
+                throw new Error(
+                    `Сервер повернув не JSON. HTTP ${result.status}. URL: ${result.url}`
+                );
+            }
+
+            const data = await result.json();
+
+            if (!result.ok) {
+                throw new Error(data.message || 'Помилка відправлення повідомлення.');
+            }
+
+            response.textContent = data.message;
+            response.className = 'text-sm font-semibold text-green-600';
+
+            form.reset();
+
+        } catch (error) {
+
+            response.textContent = error.message;
+            response.className = 'text-sm font-semibold text-red-600';
+
+        } finally {
+
+            submitButton.disabled = false;
+            submitButton.textContent = 'Надіслати повідомлення';
+
+        }
+
+    });
+
+});
+
+</script>
 @endsection
